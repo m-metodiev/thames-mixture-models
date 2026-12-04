@@ -69,9 +69,10 @@ thames_pipeline = function(num_sims, logposty, loglik_partial, G_list, iters,
         print(paste0("g: ",g))
         print(paste0("i: ",i))
         print(paste0("s: ",s))
-        
+        #browser()
         ### STEPS: (1) Simulate (2) relabel (3) set params (4) calculate THAMES
         if(is.null(params)){
+          #browser()
           sampler_output = samplers[[s]](G_list[g], iters, init, seed=i)
           #browser()
           # 1==mean(sapply(1:1000,function(s) mean(sampler_output$alloc_vec[s,]==sampler_output$alloc_vec[1,])))
@@ -167,11 +168,12 @@ thames_pipeline = function(num_sims, logposty, loglik_partial, G_list, iters,
           ggplot(data=as.data.frame(cbind(seq_along(params[,1]),params[,1])),aes(x=V1,y=V2)) + 
             geom_point() + labs(x="T",y=expression(theta[1][1]))
           
-          # browser()
+          #browser()
           # sims[,1,]
           # sims[,2,]
           ### END PLOT2 ###
           skipthames = FALSE
+
           if(!is.null(p0hat)){
             p0hat_value = p0hat(sampler_output$y, sims)
             map_estim = p0hat_value$Zhat
@@ -198,9 +200,8 @@ thames_pipeline = function(num_sims, logposty, loglik_partial, G_list, iters,
               ## (4) compute thames
               for(a in (1:length(thames_algs))){
                 # a=1
-                #browser()
-                print(paste0("a: ",a))
                 
+                print(paste0("a: ",a))
                 thames_res = try(compute_thames(ellipse,params,sampler_output$lps,G_list[g],iters,
                                                 thames_algs[a],
                                                 logpost,num_R,num_var_g = num_var_g,prior_sampler=prior_sampler,
@@ -275,7 +276,7 @@ thames_pipeline = function(num_sims, logposty, loglik_partial, G_list, iters,
                        "relabalg",
                        "ellipsealg","thamesalg","estimate","value")
   df_output$G = c("",sapply(as.numeric(df_output$G), function(s) G_list[s]))[-1]
-  
+  #browser()
   for(i in seq_along(samplers)){
     df_output$sampler[df_output$sampler==as.character(i)] = sampler_names[i]
   }

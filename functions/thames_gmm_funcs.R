@@ -159,13 +159,35 @@ compute_thames = function(ellipse,params,lps,G,iters,type,logpost,num_R,seed=202
         tinysims = array(c(tinyparam),dim=c(2,dim(sims)[2:3]))
         return(logpost(tinysims)[1])
       }
+      param = params
     } else{
-      logpost_bridge = function(param.row,data) logpost(rbind(param.row,param.row),G)[1]
+      # logpost_bridge = function(param.row,data){
+      #   tinyparam = rbind(param.row,param.row)
+      #   tinyparam = cbind(tinyparam,1-sum(tinyparam[1,(ncol(params)-G+2):ncol(params)]))
+      #   tinysims = array(c(tinyparam),dim=c(2,dim(sims)[2:3]))
+      #   return(logpost(tinysims)[1])
+      # }
+      logpost_bridge = function(param.row,data){
+        tinyparam = rbind(param.row,param.row)
+        tinyparam = cbind(tinyparam,1-sum(tinyparam[1,(ncol(params)-G+2):ncol(params)]))
+        tinysims = array(c(tinyparam),dim=c(2,dim(sims)[2:3]))
+        return(logpost(tinysims)[1])
+      }
+      param = matrix(nrow=dim(sims)[1],ncol=1)
+      for(index in 1:G){
+        param = cbind(param,sims[,index,])
+      }
+      param = param[,-1]
+      
+      param = param[,rep(seq(1,G*dim(sims)[3]-(dim(sims)[3]-1),
+                               dim(sims)[3]),dim(sims)[3])+
+                        rep(0:(dim(sims)[3]-1),each=G)]
+      param=param[,-ncol(param)]
     }
+    #browser()
     library(bridgesampling)
-    ub = rep(Inf,ncol(params))
-    lb = rep(-Inf,ncol(params))
-    param = params
+    ub = rep(Inf,ncol(param))
+    lb = rep(-Inf,ncol(param))
     names(lb) <- names (ub) <- colnames(param) <- names(as.data.frame(param))
     bridge=bridge_sampler(samples=param, 
                           log_posterior=logpost_bridge,

@@ -98,7 +98,14 @@ write.csv(data.frame(lapply(results_galaxies_1sim$df_output,
           file='data/res_galaxies_1sim.csv')
 
 df_1sim = read.csv('data/res_galaxies_1sim.csv')
-df_1sim[df_1sim$estimate=="estim",]$value
+estims_and_95CI = round(rbind(df_1sim[df_1sim$estimate=="estim",]$value,
+                              df_1sim[df_1sim$estimate=="upper",]$value,
+                              df_1sim[df_1sim$estimate=="lower",]$value),1)
+colnames(estims_and_95CI) = c("",2:15)[-1]
+rownames(estims_and_95CI) = c("estim","upper","lower")
+estims_and_95CI
+
+number_of_evaluated_permutations = (df_1sim[df_1sim$estimate=="permlen",]$value)
 
 graphs = results_galaxies_1sim$graphs
 save(graphs,file=paste0('data/res_galaxies_1sim_graphs','.Rda'))
